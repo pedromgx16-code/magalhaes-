@@ -33,24 +33,12 @@ p{margin:0}
 .lead{font-size:17px;color:var(--muted);max-width:52ch;margin-top:16px}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero>div{max-width:760px}
 .hero h1{font-family:var(--script);font-weight:400;font-size:clamp(56px,8vw,96px);line-height:1}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .tags span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
 .ok{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:15px;font-weight:500;color:var(--ink)}
 .ok i{width:26px;height:26px;border-radius:50%;background:#2E2019;display:grid;place-items:center;flex:none}
-
-/* hand mockup */
-.mockwrap{display:flex;flex-direction:column;align-items:center;gap:18px}
-.scene{position:relative;width:100%;aspect-ratio:600/830;border-radius:28px;overflow:hidden;background:#6B5444;box-shadow:0 30px 60px -30px rgba(46,32,25,.45);margin:0}
-.scene .bgimg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mfly{position:absolute;left:0;top:0;width:378px;height:756px;transform-origin:0 0;container-type:inline-size;visibility:hidden}
-.mfly.on{visibility:visible}
-.mflip{position:absolute;inset:0;transition:transform .18s ease-in}
-.mflip.half{transform:scaleX(0)}
-.mfly .face{box-shadow:none;border-radius:0;transition:opacity .01s}
-.light{position:absolute;inset:0;pointer-events:none;background:url(mockup-luz.png) 0 0/100% 100%}
-.mthumb{position:absolute;left:304px;top:369px;width:74px;height:126px;max-width:none;pointer-events:none}
 
 /* pieces */
 .piece{position:relative;container-type:inline-size}
@@ -125,16 +113,9 @@ footer{padding:36px max(5vw,18px);border-top:1px solid var(--line);font-size:14p
 <div>
 <p class="kicker">Entrega final</p>
 <h1>Dra. Julianna Pires</h1>
-<p class="lead">Flyer e cartão de visita prontos pra gráfica. Aqui dá pra ver como cada peça fica impressa, na mão e em 3D.</p>
+<p class="lead">Flyer e cartão de visita prontos pra gráfica. Aqui dá pra ver cada peça em 3D e como ela fica na recepção.</p>
 <div class="tags"><span>Flyer 10 x 20 cm</span><span>Cartão 9 x 5 cm</span><span>Frente e verso</span><span>Com sangria</span></div>
 <p class="ok"><i aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F3EADC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>Arquivos prontos pra gráfica</p>
-</div>
-<div class="mockwrap">
-<figure class="scene mock" id="mock" aria-label="Flyer da Dra. Julianna Pires impresso, na mão de uma pessoa, com uma rua da cidade ao fundo, no fim de tarde">
-<img class="bgimg" src="mockup-cidade.jpg" width="600" height="830" alt="">
-<div class="mfly flyer"><div class="mflip"><div class="face mf" data-side="f" data-t="t-fly-f"></div><div class="face mf" data-side="v" data-t="t-fly-v" style="opacity:0"></div></div><i class="light"></i><img class="mthumb" src="mockup-polegar.png" width="148" height="252" alt=""></div>
-</figure>
-<div class="btns" data-g="m"><button aria-pressed="true" data-s="f">Frente</button><button aria-pressed="false" data-s="v">Verso</button></div>
 </div>
 </div>
 </header>
@@ -292,55 +273,6 @@ footer{padding:36px max(5vw,18px);border-top:1px solid var(--line);font-size:14p
     requestAnimationFrame(tick);
   });
 
-  {
-    const box = document.getElementById('mock');
-    const fly = box && box.querySelector('.mfly');
-    if (fly) {
-      const Q = [[136.3,117.6],[436.9,115.6],[437.2,722.0],[133.7,719.4]].map(([x,y]) => [x/600, y/830]);
-      const solve = (A, B) => {
-        const n = B.length;
-        for (let i = 0; i < n; i++) {
-          let m = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k;
-          [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
-          for (let k = i + 1; k < n; k++) { const f = A[k][i] / A[i][i]; for (let j = i; j < n; j++) A[k][j] -= f * A[i][j]; B[k] -= f * B[i]; }
-        }
-        const x = new Array(n).fill(0);
-        for (let i = n - 1; i >= 0; i--) { let t = B[i]; for (let j = i + 1; j < n; j++) t -= A[i][j] * x[j]; x[i] = t / A[i][i]; }
-        return x;
-      };
-      const place = () => {
-        const w = box.clientWidth, h = box.clientHeight;
-        const src = [[0,0],[378,0],[378,756],[0,756]];
-        const dst = Q.map(([x,y]) => [x*w, y*h]);
-        const A = [], B = [];
-        for (let i = 0; i < 4; i++) {
-          const [x,y] = src[i], [X,Y] = dst[i];
-          A.push([x,y,1,0,0,0,-X*x,-X*y]); B.push(X);
-          A.push([0,0,0,x,y,1,-Y*x,-Y*y]); B.push(Y);
-        }
-        const k = solve(A, B);
-        fly.style.transform = 'matrix3d(' + [k[0],k[3],0,k[6], k[1],k[4],0,k[7], 0,0,1,0, k[2],k[5],0,1].join(',') + ')';
-        fly.classList.add('on');
-      };
-      const ro = new ResizeObserver(place); ro.observe(box); place();
-      const flip = fly.querySelector('.mflip');
-      const faces = fly.querySelectorAll('.mf');
-      const mb = document.querySelectorAll('.btns[data-g="m"] button');
-      let cur = 'f';
-      const show = sd => {
-        if (sd === cur) return;
-        cur = sd;
-        mb.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === sd)));
-        flip.classList.add('half');
-        setTimeout(() => {
-          faces.forEach(f => { f.style.opacity = f.dataset.side === sd ? '1' : '0'; });
-          flip.classList.remove('half');
-        }, 180);
-      };
-      mb.forEach(b => b.addEventListener('click', () => show(b.dataset.s)));
-      box.addEventListener('click', () => show(cur === 'f' ? 'v' : 'f'));
-    }
-  }
 }
 </script>
 </body>
